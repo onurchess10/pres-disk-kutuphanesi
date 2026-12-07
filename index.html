@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="tr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Pres ve Disk Seçimi: Kütüphane ve Hesaplayıcı</title>
+<meta name="description" content="Pelet presi disk seçimi için terimler, formüller, ölçüm hataları, karar kontrol listesi ve iki diski yan yana karşılaştıran hesaplayıcı.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pres ve Disk Seçimi: Kütüphane ve Hesaplayıcı">
+<meta property="og:description" content="Terimler, formüller, ölçüm hataları, karar kontrol listesi ve Disk A / Disk B hesaplayıcı. Veri tarayıcıdan dışarı çıkmaz.">
+<meta property="og:image" content="https://onurchess10.github.io/pres-disk-kutuphanesi/og.png">
+<meta property="og:url" content="https://onurchess10.github.io/pres-disk-kutuphanesi/">
+<style>
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --ink:#191919; --ink-2:#555b63; --ink-3:#8a9099;
+  --line:#e2e5e9; --line-2:#cfd4da;
+  --hero:#0d1722; --hero-2:#14222f; --hero-ink:#eef2f6; --hero-ink-2:#9fb0c0;
+  --a:#257de0; --a-soft:#e7f0fc; --b:#f47230; --b-soft:#fdeee5;
+  --good:#0aac23; --good-ink:#006c10; --warn:#fbb315; --crit:#dc3c3d; --crit-ink:#b02a2b;
+  --radius:12px;
+  --font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.num{font-variant-numeric:tabular-nums}
+
+/* üst bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(13,23,34,.96);backdrop-filter:blur(6px);border-bottom:1px solid #22313f}
+.top .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{color:var(--hero-ink);font-weight:700;letter-spacing:.2px;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{color:var(--hero-ink-2);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:8px}
+.nav a:hover{color:#fff;background:#1d2d3c}
+.lang{display:flex;border:1px solid #2c3d4d;border-radius:8px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--hero-ink-2);font:600 13px var(--font);padding:6px 11px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--a);color:#fff}
+
+/* giriş */
+.hero{background:var(--hero);color:var(--hero-ink);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(180deg,#000 40%,transparent)}
+.hero .wrap{position:relative;padding-top:56px;padding-bottom:52px;display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
+.eyebrow{font-size:12.5px;letter-spacing:1.6px;text-transform:uppercase;color:#7fb3ee;font-weight:700}
+.hero h1{font-size:40px;line-height:1.12;margin:12px 0 16px;letter-spacing:-.5px}
+.hero p.lead{font-size:18px;color:#c9d5e0;margin:0 0 22px;max-width:560px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;border:1px solid #2c3d4d;background:#132130;color:#c9d5e0;padding:5px 11px;border-radius:999px;text-decoration:none;transition:border-color .15s,color .15s}
+a.pill:hover{border-color:#7fb3ee;color:#fff}
+#terms,#formulas,#matris,#errors,#refs{scroll-margin-top:130px}
+.hero-card{background:var(--hero-2);border:1px solid #23384b;border-radius:16px;padding:22px}
+.hero-card h3{margin:0 0 14px;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--hero-ink-2)}
+.tension{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tension div{background:#0f1b27;border:1px solid #22364a;border-radius:10px;padding:12px 14px}
+.tension b{display:block;font-size:15px;color:#fff}
+.tension span{font-size:12.5px;color:var(--hero-ink-2)}
+.note{margin-top:14px;font-size:13px;color:var(--hero-ink-2);display:flex;gap:8px;align-items:flex-start}
+.note svg{flex:none;margin-top:2px}
+
+/* bölümler */
+section{padding:56px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sec-no{font:700 13px var(--mono);color:var(--a);background:var(--a-soft);padding:3px 8px;border-radius:6px}
+h2{font-size:28px;margin:0;letter-spacing:-.3px}
+.sec-msg{color:var(--ink-2);font-size:16.5px;margin:6px 0 24px;max-width:760px}
+h3.sub{font-size:13px;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink-3);margin:34px 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+.hero .wrap>*{min-width:0}
+
+/* anatomi */
+.anat{display:grid;grid-template-columns:1.35fr 1fr;gap:0;overflow:hidden}
+.anat .fig{padding:20px;border-right:1px solid var(--line);background:linear-gradient(180deg,#fbfcfd,#f6f8fa)}
+.anat .fig svg{width:100%;height:auto;display:block}
+.anat .legend{padding:22px 24px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.lg{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.lg .k{font:700 14px var(--mono);color:#fff;background:#2a3a4a;border-radius:7px;text-align:center;padding:3px 0}
+.lg b{display:block;font-size:15px}
+.lg span{color:var(--ink-2);font-size:14px}
+
+/* terimler */
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.term{padding:16px 18px}
+.term b{display:block;font-size:15px;margin-bottom:4px}
+.term b small{font:600 12px var(--mono);color:var(--a);margin-left:6px}
+.term span{color:var(--ink-2);font-size:14px}
+
+/* formüller */
+.formulas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fx{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.fx .t{font-size:13px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.8px}
+.fx .f{font:600 16.5px var(--mono);background:#f4f7fb;border:1px solid #e3e9f1;border-radius:8px;padding:10px 12px;color:#0e3d7e;overflow-wrap:anywhere;line-height:1.5}
+.fx .f sub{font-size:.7em}
+.fx .f.sm{font-size:13.5px;letter-spacing:-.2px}
+.fx .u{font-size:13px;color:var(--ink-3)}
+.fx .w{font-size:14px;color:var(--ink-2);margin-top:auto}
+
+/* hatalar */
+.errors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.err{padding:16px 18px}
+.err .h{font-weight:700;font-size:15px;display:flex;gap:8px;align-items:flex-start}
+.err .h i{font-style:normal;font:700 12px var(--mono);color:var(--crit-ink);background:#fbe9e9;border-radius:5px;padding:2px 6px;margin-top:1px}
+.err p{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.err p.fix{color:var(--ink);font-weight:600}
+.err p.fix::before{content:"✓ ";color:var(--good-ink)}
+
+/* kontrol listesi */
+.check{padding:8px 0}
+.check .it{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid var(--line);font-size:15.5px}
+.check .it:last-child{border-bottom:0}
+.check .n{font:700 13px var(--mono);color:var(--a);background:var(--a-soft);border-radius:6px;text-align:center;padding:2px 0}
+.check-foot{display:flex;justify-content:flex-end;align-items:center;margin-top:12px}
+.btn{font:600 14px var(--font);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--ink-3)}
+.btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line-2)}
+.btn.primary{background:var(--hero);color:#fff;border-color:var(--hero)}
+.btn.primary:hover{background:#1c2c3c}
+
+/* hesaplayıcı */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{padding:18px 20px}
+.col-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.col-h .dot{width:12px;height:12px;border-radius:50%}
+.col-h b{font-size:17px}
+.col.a .dot{background:var(--a)} .col.b .dot{background:var(--b)}
+.grp{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin:16px 0 6px}
+.row{display:grid;grid-template-columns:1fr 112px 64px;align-items:center;gap:10px;padding:4px 0}
+.row label{font-size:14.5px;color:var(--ink)}
+.row label small{color:var(--ink-3);margin-left:4px}
+.row input{width:100%;font:500 15px var(--font);font-variant-numeric:tabular-nums;text-align:right;padding:7px 10px;border:1px solid var(--line-2);border-radius:7px;background:#fff;color:var(--ink);transition:none}
+.row input:focus{outline:none;font-weight:700}
+.col.a .row input:focus{border-color:var(--a);box-shadow:0 0 0 3px #257de033;color:#1757ac}
+.col.b .row input:focus{border-color:var(--b);box-shadow:0 0 0 3px #f4723033;color:#b2470f}
+.row input.ok{border-color:var(--good);box-shadow:0 0 0 3px #0aac2333}
+.row input.bad{border-color:var(--crit);background:#fff6f6}
+.row .unit{font-size:13px;color:var(--ink-3)}
+.calc-bar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.kbd-hint{font-size:13px;color:var(--ink-3);margin-left:auto;align-self:center}
+
+.out{margin-top:16px;overflow-x:auto}
+.out table{width:100%;border-collapse:collapse}
+.out th,.out td{padding:11px 16px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:15px}
+.out th{white-space:nowrap;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);background:#f8f9fb;font-weight:700}
+.out th:first-child,.out td:first-child{text-align:left}
+.out td:first-child{color:var(--ink)}
+.out td:first-child small{color:var(--ink-3);margin-left:6px}
+.out tr:last-child td{border-bottom:0}
+.out .va{color:#1757ac;font-weight:700}
+.out .vb{color:#b2470f;font-weight:700}
+.out .d{color:var(--ink-2)}
+.out th .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.meter{height:8px;background:#e3edf9;border-radius:99px;margin-top:6px;position:relative;overflow:hidden}
+.meter.b{background:#fde7da}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--a)}
+.meter.b i{background:var(--b)}
+.meter.over i{background:var(--crit)}
+.cell-m{min-width:120px}
+.flag{display:inline-block;font-size:12px;font-weight:700;color:var(--crit-ink);margin-left:6px}
+.warns{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.warn{font-size:14px;color:var(--crit-ink);background:#fdf0f0;border:1px solid #f3c9c9;border-radius:8px;padding:8px 12px;display:flex;gap:8px}
+.disc{margin-top:14px;font-size:13.5px;color:var(--ink-2);display:flex;gap:8px;align-items:flex-start}
+
+/* proses halkaları */
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lk{padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.lk .t{font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
+.lk .t i{font-style:normal;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--a-soft);color:var(--a);font-size:16px}
+.lk dl{margin:0;display:flex;flex-direction:column;gap:8px}
+.lk dt{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);font-weight:700}
+.lk dd{margin:0;font-size:14px;color:var(--ink-2)}
+.lk dt.bad{color:var(--crit-ink)}
+.mx{margin-top:12px;overflow-x:auto}
+.mx table{width:100%;border-collapse:collapse;min-width:620px}
+.mx th,.mx td{padding:11px 14px;border-bottom:1px solid var(--line);font-size:14.5px;text-align:center}
+.mx th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);background:#f8f9fb}
+.mx th:first-child,.mx td:first-child,.mx td:last-child,.mx th:last-child{text-align:left}
+.mx tr:last-child td{border-bottom:0}
+.mx td:last-child{color:var(--ink-2);font-size:13.5px}
+.ar{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.ar.up,.ar.dn{color:#1f2b37;background:#edf0f4;border:1px solid #dde2e8}
+.ar.eq{color:var(--ink-3);background:transparent;border:1px dashed #d3d8de;font-weight:600}
+.mx-note{font-size:13px;color:var(--ink-3);margin-top:8px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.cta .btn{text-decoration:none;font-size:15px;padding:11px 18px;border-radius:10px;display:inline-flex;gap:8px;align-items:center}
+.cta-p{background:var(--a);border-color:var(--a);color:#fff}
+.cta-p:hover{background:#1c6dc9;border-color:#1c6dc9}
+.cta-g{background:transparent;border-color:#33485c;color:#dfe7ee}
+.cta-g:hover{border-color:#7fb3ee;color:#fff}
+.howto{background:#f7f9fc;border:1px solid #e1e7ef;border-radius:var(--radius);padding:14px 18px 16px;margin:0 0 16px}
+.hw-h{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-bottom:10px}
+.howto ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:hw}
+.howto li{counter-increment:hw;position:relative;padding-left:34px;font-size:14px;color:var(--ink-2);line-height:1.5}
+.howto li::before{content:counter(hw);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--hero);color:#fff;font:700 12.5px var(--font);display:grid;place-items:center}
+.howto li b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
+.ssum{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,23,34,.97);backdrop-filter:blur(6px);border-top:1px solid #22313f;color:#eef2f6;transform:translateY(105%);transition:transform .22s ease;pointer-events:none}
+.ssum.on{transform:none;pointer-events:auto}
+.ss-in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:34px}
+.ss span{display:block;font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:#9fb0c0;font-weight:700}
+.ss span small{text-transform:none;letter-spacing:0;font-weight:500;color:#7f91a3}
+.ss b{display:flex;align-items:baseline;gap:12px;font-size:16.5px;font-variant-numeric:tabular-nums;margin-top:2px}
+.ss i{font-style:normal}
+.ss i small{font-size:10.5px;font-weight:700;margin-right:4px;opacity:.75}
+.ss i.a{color:#8cc0f7}
+.ss i.b{color:#ffab7a}
+.ss em{font-style:normal;font-size:12.5px;font-weight:600;color:#9fb0c0}
+.ss-go{margin-left:auto;color:#eef2f6;text-decoration:none;font-size:13.5px;font-weight:600;border:1px solid #33485c;border-radius:8px;padding:7px 12px;white-space:nowrap}
+.ss-go:hover{border-color:#7fb3ee}
+@media (max-width:900px){ .howto ol{grid-template-columns:1fr;gap:12px} }
+@media (max-width:560px){
+  .ss-in{padding:8px 14px;gap:12px;justify-content:space-between}
+  .ss-go{display:none}
+  .ss span{font-size:9.5px;letter-spacing:.5px}
+  .ss span small{display:none}
+  .ss b{flex-direction:column;gap:0;font-size:14px}
+  .ss em{font-size:11.5px}
+  .cta .btn{flex:1 1 auto;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){ .ssum{transition:none} }
+@media print{ .ssum,.cta,.howto{display:none!important} }
+@media (max-width:560px){
+  .mx{overflow:visible}
+  .mx table{min-width:0}
+  .mx thead{display:none}
+  .mx tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;padding:14px 14px;border-bottom:1px solid var(--line)}
+  .mx tr:last-child{border-bottom:0}
+  .mx td{padding:0;border:0;text-align:left}
+  .mx td:first-child,.mx td:last-child{grid-column:1/-1}
+  .mx td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-bottom:4px}
+  .mx td:last-child{font-size:13.5px}
+  .mx .ar{font-size:12px;padding:2px 6px;white-space:nowrap}
+}
+.refs{margin:0;padding:4px 22px 4px 46px}
+.refs li{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-2)}
+.refs li:last-child{border-bottom:0}
+.refs li::marker{color:var(--ink-3);font-weight:600}
+.refs b{color:var(--ink);font-weight:600}
+.refs a{color:var(--a);text-decoration:none;word-break:break-word}
+.refs a:hover{text-decoration:underline}
+.refs .tg{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--a-soft);color:#1d5fae;font-size:12px;font-weight:600;white-space:nowrap}
+
+/* proses ve değişken uyarısı */
+.row input.txt{text-align:left}
+.shared{margin-top:16px;padding:14px 20px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
+.shared .grp{margin:0;width:100%}
+.shared .row{grid-template-columns:auto 96px 74px;gap:10px}
+.shared .row input:focus{border-color:var(--ink-2);box-shadow:0 0 0 3px #19191922}
+.vars{margin-top:12px;border-radius:10px;padding:12px 16px;font-size:14.5px;display:flex;gap:10px;align-items:flex-start}
+.vars.diff{background:#fff7e6;border:1px solid #f5d48a;color:#6b4a00}
+.vars.same{background:#eaf7ec;border:1px solid #b8e2bf;color:var(--good-ink)}
+.vars b{display:block;margin-bottom:2px}
+.vars ul{margin:4px 0 0;padding-left:18px}
+.vars .ic{font-weight:700;font-size:16px;line-height:1.3}
+.out tr.sep td{background:#f8f9fb;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);font-weight:700;padding:8px 16px}
+
+/* elek analizi */
+.sieve{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:stretch}
+.sv-tab{padding:8px 0}
+.sv-tab table{width:100%;border-collapse:collapse}
+.sv-tab th,.sv-tab td{padding:5px 16px;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.sv-tab th{font-size:13px;color:var(--ink-3);font-weight:700;padding-top:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sv-tab td:first-child,.sv-tab th:first-child{text-align:left}
+.sv-tab input{width:100px;font:500 14.5px var(--font);font-variant-numeric:tabular-nums;text-align:right;padding:6px 9px;border:1px solid var(--line-2);border-radius:7px}
+.sv-tab input:focus{outline:none;font-weight:700;border-color:var(--a);box-shadow:0 0 0 3px #257de033;color:#1757ac}
+.sv-tab input.ok{border-color:var(--good);box-shadow:0 0 0 3px #0aac2333}
+.sv-tab td.pan{color:var(--ink-2);padding-left:16px}
+.sv-tab th.x,.sv-tab td.x{width:30px;padding-left:0;padding-right:10px}
+.sv-tab .del{border:0;background:none;color:var(--ink-3);font-size:19px;line-height:1;cursor:pointer;padding:3px 7px;border-radius:6px}
+.sv-tab .del:hover{color:var(--crit-ink);background:#fdecec}
+.sv-tab .del:disabled{visibility:hidden}
+.sv-add{padding:12px 16px 6px}
+.sv-tab input.bad{border-color:var(--crit);background:#fff6f6}
+.sv-err{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:14px;color:var(--crit-ink);background:#fdf0f0;border:1px solid #f3c9c9;border-radius:8px;padding:10px 12px;margin-bottom:14px}
+.sv-err[hidden]{display:none}
+.sv-err span:nth-child(2){flex:1 1 220px}
+.sv-err .btn{padding:6px 12px;font-size:13.5px}
+@media print{.sv-add,.sv-tab .x{display:none}}
+.sv-res{padding:20px;display:flex;flex-direction:column}
+.sv-res .disc{margin-top:auto;padding-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:var(--ink-3);font-weight:700}
+.kpi b{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.kpi small{font-size:13px;color:var(--ink-3);margin-left:4px}
+.kpi em{display:block;font-style:normal;font-size:12px;line-height:1.35;color:var(--ink-3);margin-top:4px}
+.sv-tab td.pass{color:var(--ink);font-weight:600}
+.sv-tab th{white-space:nowrap}
+.hist svg{width:100%;height:auto;display:block}
+.hist .bar{fill:var(--a)}
+.hist .bar:hover,.hist .bar.on{fill:#1757ac}
+.hist text{font:12px var(--font);fill:var(--ink-3)}
+.hist .tip{font-size:13.5px;color:var(--ink-2);min-height:22px;margin-top:4px}
+.sv-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* kapanış */
+.close{margin:64px 0 0;background:var(--hero);color:var(--hero-ink)}
+.close .wrap{padding-top:40px;padding-bottom:40px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.close b{font-size:22px;letter-spacing:-.2px}
+.close span{color:var(--hero-ink-2);font-size:13.5px}
+
+/* mobil */
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:36px;padding-bottom:36px}
+  .hero h1{font-size:30px}
+  .anat{grid-template-columns:1fr}
+  .anat .fig{border-right:0;border-bottom:1px solid var(--line)}
+  .terms,.formulas,.errors{grid-template-columns:1fr 1fr}
+  .calc,.sieve{grid-template-columns:1fr}
+  .links{grid-template-columns:1fr 1fr}
+  .nav{display:none}
+  .lang{margin-left:auto}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .terms,.formulas,.errors,.links{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr 1fr}
+  .kpi b{font-size:20px}
+  .sv-tab th,.sv-tab td{padding:5px 6px}
+  .sv-tab th{white-space:normal}
+  .sv-tab input{width:70px}
+  .shared .row{grid-template-columns:1fr 96px 60px;width:100%}
+  .out th,.out td{padding:9px 8px;font-size:14px}
+  .out .hide-s{display:none}
+  .cell-m{min-width:70px}
+  .row{grid-template-columns:1fr 96px 44px}
+  .check .it{padding:12px 14px;grid-template-columns:34px 1fr}
+  .kbd-hint{display:none}
+}
+
+/* yazdırma: kütüphane PDF olarak */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:12px}
+  .top,#hesap,#elek,.calc-bar,.check-foot,.no-print{display:none!important}
+  .hero{background:#fff;color:#000}
+  .hero::before{display:none}
+  .hero .wrap{grid-template-columns:1fr;padding:0 0 10px}
+  .hero p.lead,.hero-card h3,.tension span,.note{color:#333}
+  .hero-card,.tension div{background:#fff;border-color:#ccc}
+  .tension b{color:#000}
+  .pill{background:#fff;color:#333;border-color:#ccc}
+  section{padding:18px 0 0;break-inside:auto}
+  .card{break-inside:avoid}
+  .terms,.formulas,.errors,.links{grid-template-columns:1fr 1fr 1fr}
+  .mx table{min-width:0}
+  .close{background:#fff;color:#000;margin-top:20px}
+  .close span{color:#333}
+  .sec-head,h3.sub,.sec-msg{break-after:avoid}
+  .anat{grid-template-columns:1.3fr 1fr}
+  .anat .fig{border-right:1px solid var(--line);border-bottom:0;padding:12px}
+  .anat .legend{padding:12px 14px;gap:7px}
+  .anat .legend span{font-size:11.5px}
+  .fx{padding:12px 14px}
+  .formulas{grid-template-columns:1fr 1fr!important}
+  .fx .f{font-size:12.5px;padding:8px 10px}
+  .fx .f.sm{font-size:11.5px;letter-spacing:-.2px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#7fb3ee" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#7fb3ee" stroke-width="2"/><g fill="#7fb3ee"><circle cx="12" cy="4.5" r="1.1"/><circle cx="12" cy="19.5" r="1.1"/><circle cx="4.5" cy="12" r="1.1"/><circle cx="19.5" cy="12" r="1.1"/></g></svg>
+      <span data-i="brand"></span>
+    </div>
+    <nav class="nav">
+      <a href="#kutuphane" data-i="nav1"></a>
+      <a href="#kontrol" data-i="nav3"></a>
+      <a href="#hesap" data-i="nav2"></a>
+      <a href="#elek" data-i="nav4"></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Dil / Language">
+      <button type="button" data-lang="tr">TR</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow" data-i="eyebrow"></div>
+      <h1 data-i="h1"></h1>
+      <p class="lead" data-i="lead"></p>
+      <div class="cta"><a class="btn cta-p" href="#hesap"><span data-i="ctaCalc"></span><span aria-hidden="true">→</span></a><a class="btn cta-g" href="#kutuphane" data-i="ctaLib"></a></div>
+      <div class="pills" id="pills"></div>
+    </div>
+    <div class="hero-card">
+      <h3 data-i="tensionH"></h3>
+      <div class="tension" id="tension"></div>
+      <div class="note">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#9fb0c0" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="#9fb0c0" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span data-i="disc"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="kutuphane">
+    <div class="sec-head"><span class="sec-no">01</span><h2 data-i="s1h"></h2></div>
+    <p class="sec-msg" data-i="s1m"></p>
+
+    <div class="card anat">
+      <div class="fig">
+        <svg viewBox="0 0 640 330" role="img" aria-labelledby="anatTitle">
+          <title id="anatTitle">Disk kesiti</title>
+          <defs>
+            <pattern id="steel" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="#c9d1da"/><line x1="0" y1="0" x2="0" y2="8" stroke="#b5bfca" stroke-width="2"/>
+            </pattern>
+            <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a3a4a"/></marker>
+            <linearGradient id="feed" x1="0" x2="1"><stop offset="0" stop-color="#e9c46a"/><stop offset="1" stop-color="#d4a24a"/></linearGradient>
+          </defs>
+          <!-- merdane -->
+          <circle cx="108" cy="92" r="70" fill="#dfe5ec" stroke="#8796a6" stroke-width="2"/>
+          <circle cx="108" cy="92" r="16" fill="#fff" stroke="#8796a6" stroke-width="2"/>
+          <text x="108" y="13" text-anchor="middle" font-size="13" fill="#555b63" font-weight="600" id="svRoller">Merdane</text>
+          <!-- besleme katmanı -->
+          <path d="M40 168 Q108 158 176 168 L176 176 L40 176Z" fill="url(#feed)" opacity=".9"/>
+          <!-- disk gövdesi: üst yüz y=176, alt yüz y=296 (kalınlık) -->
+          <rect x="30" y="176" width="580" height="120" fill="url(#steel)" stroke="#6f7f90" stroke-width="2"/>
+          <!-- kanal: havşa (176-188), etkin kanal (188-262), kabartma (262-296) -->
+          <g>
+            <path d="M286 176 L354 176 L334 190 L306 190 Z" fill="#fff" stroke="#6f7f90" stroke-width="1.5"/>
+            <rect x="306" y="190" width="28" height="72" fill="url(#feed)" stroke="#6f7f90" stroke-width="1.5"/>
+            <rect x="298" y="262" width="44" height="34" fill="#fff" stroke="#6f7f90" stroke-width="1.5"/>
+            <rect x="309" y="262" width="22" height="46" rx="3" fill="#c99a3f" stroke="#9a7428" stroke-width="1.2"/>
+          </g>
+          <!-- ek kanallar (soluk) -->
+          <g opacity=".45">
+            <path d="M156 176 L204 176 L190 190 L170 190Z" fill="#fff"/><rect x="170" y="190" width="20" height="72" fill="#fff"/><rect x="164" y="262" width="32" height="34" fill="#fff"/>
+            <path d="M436 176 L484 176 L470 190 L450 190Z" fill="#fff"/><rect x="450" y="190" width="20" height="72" fill="#fff"/><rect x="444" y="262" width="32" height="34" fill="#fff"/>
+          </g>
+          <!-- ölçü: d -->
+          <line x1="306" y1="226" x2="334" y2="226" stroke="#2a3a4a" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <circle cx="250" cy="226" r="13" fill="#2a3a4a"/><text x="250" y="230.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Consolas,monospace">d</text>
+          <line x1="263" y1="226" x2="304" y2="226" stroke="#2a3a4a" stroke-width="1" stroke-dasharray="3 3"/>
+          <!-- ölçü: L -->
+          <line x1="372" y1="190" x2="372" y2="262" stroke="#257de0" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <line x1="336" y1="190" x2="380" y2="190" stroke="#257de0" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="336" y1="262" x2="380" y2="262" stroke="#257de0" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="396" cy="226" r="13" fill="#257de0"/><text x="396" y="230.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Consolas,monospace">L</text>
+          <!-- ölçü: R -->
+          <line x1="372" y1="264" x2="372" y2="294" stroke="#f47230" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <circle cx="396" cy="279" r="13" fill="#f47230"/><text x="396" y="283.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Consolas,monospace">R</text>
+          <!-- ölçü: T -->
+          <line x1="596" y1="178" x2="596" y2="294" stroke="#2a3a4a" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>
+          <circle cx="572" cy="236" r="13" fill="#2a3a4a"/><text x="572" y="240.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Consolas,monospace">T</text>
+          <!-- boşluk -->
+          <line x1="190" y1="160" x2="232" y2="128" stroke="#2a3a4a" stroke-width="1"/>
+          <circle cx="244" cy="120" r="13" fill="#2a3a4a"/><text x="244" y="124.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Consolas,monospace">g</text>
+          <!-- havşa -->
+          <line x1="352" y1="180" x2="440" y2="140" stroke="#2a3a4a" stroke-width="1"/>
+          <circle cx="452" cy="134" r="13" fill="#2a3a4a"/><text x="452" y="138.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Consolas,monospace">h</text>
+          <!-- akış oku -->
+          <path d="M320 112 L320 160" stroke="#9a7428" stroke-width="2.4" marker-end="url(#ar)"/>
+          <text x="320" y="104" text-anchor="middle" font-size="12.5" fill="#555b63" font-weight="600" id="svFeed">Yem</text>
+          <text x="320" y="324" text-anchor="middle" font-size="12.5" fill="#555b63" font-weight="600" id="svPellet">Pelet</text>
+        </svg>
+      </div>
+      <div class="legend" id="anatLegend"></div>
+    </div>
+
+    <h3 class="sub" data-i="termsH"></h3>
+    <div class="terms" id="terms"></div>
+
+    <h3 class="sub" data-i="fxH"></h3>
+    <div class="formulas" id="formulas"></div>
+
+    <h3 class="sub" data-i="lkH"></h3>
+    <p class="sec-msg" style="margin-bottom:14px" data-i="lkM"></p>
+    <div class="links" id="links"></div>
+    <div class="card mx" id="matris"><table><thead id="mxHead"></thead><tbody id="mxBody"></tbody></table></div>
+    <p class="mx-note" data-i="mxNote"></p>
+
+    <h3 class="sub" data-i="errH"></h3>
+    <div class="errors" id="errors"></div>
+
+    <h3 class="sub" data-i="refH"></h3>
+    <p class="sec-msg" style="margin-bottom:14px" data-i="refM"></p>
+    <ol class="card refs" id="refs"></ol>
+  </section>
+
+  <section id="kontrol">
+    <div class="sec-head"><span class="sec-no">02</span><h2 data-i="s3h"></h2></div>
+    <p class="sec-msg" data-i="s3m"></p>
+    <div class="card check" id="checklist"></div>
+    <div class="check-foot">
+      <button class="btn primary" type="button" id="printBtn" data-i="print"></button>
+    </div>
+  </section>
+
+  <section id="hesap">
+    <div class="sec-head"><span class="sec-no">03</span><h2 data-i="s2h"></h2></div>
+    <p class="sec-msg" data-i="s2m"></p>
+
+    <div class="calc-bar">
+      <button class="btn primary" type="button" id="exBtn" data-i="example"></button>
+      <button class="btn" type="button" id="copyBtn" data-i="copyAB"></button>
+      <button class="btn" type="button" id="clrBtn" data-i="clear"></button>
+      <span class="kbd-hint" data-i="kbd"></span>
+    </div>
+    <div class="howto" id="howto"></div>
+
+    <div class="calc">
+      <div class="card col a" data-col="a"><div class="col-h"><span class="dot"></span><b data-i="diskA"></b></div><div class="fields"></div></div>
+      <div class="card col b" data-col="b"><div class="col-h"><span class="dot"></span><b data-i="diskB"></b></div><div class="fields"></div></div>
+    </div>
+
+    <div class="card shared" id="shared"></div>
+    <div id="vars"></div>
+
+    <div class="card out" id="sonuc">
+      <table>
+        <thead><tr>
+          <th data-i="thMetric"></th>
+          <th><span class="dot" style="background:var(--a)"></span><span data-i="diskA"></span></th>
+          <th><span class="dot" style="background:var(--b)"></span><span data-i="diskB"></span></th>
+          <th data-i="thDiff"></th>
+          <th class="hide-s" data-i="thDiffP"></th>
+        </tr></thead>
+        <tbody id="outBody"></tbody>
+      </table>
+    </div>
+    <div class="warns" id="warns" aria-live="polite"></div>
+    <div class="disc">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#8a9099" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="#8a9099" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span data-i="calcDisc"></span>
+    </div>
+    <div class="ssum" id="ssum"></div>
+  </section>
+
+  <section id="elek">
+    <div class="sec-head"><span class="sec-no">04</span><h2 data-i="s4h"></h2></div>
+    <p class="sec-msg" data-i="s4m"></p>
+    <div class="calc-bar">
+      <button class="btn primary" type="button" id="svEx" data-i="example"></button>
+      <button class="btn" type="button" id="svClr" data-i="clear"></button>
+    </div>
+    <div class="sieve">
+      <div class="card sv-tab"><table><thead><tr><th data-i="svOpen"></th><th data-i="svMass"></th><th data-i="svRet"></th><th data-i="svPass"></th><th class="x"></th></tr></thead><tbody id="svBody"></tbody></table><div class="sv-add"><button class="btn" type="button" id="svAdd" data-i="svAdd"></button></div></div>
+      <div class="card sv-res">
+        <div class="kpis" id="kpis"></div>
+        <div class="sv-err" id="svErr" role="alert" hidden></div>
+        <div class="hist"><svg id="hist" viewBox="0 0 560 230" role="img"></svg><div class="tip num" id="histTip"></div></div>
+        <div class="sv-act">
+          <button class="btn" type="button" id="toA" data-i="toA"></button>
+          <button class="btn" type="button" id="toB" data-i="toB"></button>
+        </div>
+      </div>
+    </div>
+    <div class="disc"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#8a9099" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="#8a9099" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i="svDisc"></span></div>
+  </section>
+
+</main>
+
+<footer class="close">
+  <div class="wrap">
+    <b data-i="closeMsg"></b>
+    <span data-i="ver"></span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const T = {
+tr:{
+  brand:"Pres ve Disk Kütüphanesi", nav1:"Kütüphane", nav2:"Hesaplayıcı", nav3:"Kontrol Listesi", nav4:"Elek Analizi",
+  eyebrow:"Pelet presi · Disk seçimi",
+  h1:"Pres ve Disk Seçimi: Kütüphane ve Hesaplayıcı",
+  lead:"Disk kararı kalite, tonaj, enerji ve ömür arasında bir dengedir. Önce aynı birimle ölç, sonra karşılaştır.",
+  pills:["12 terim","15 formül","Etki yönü matrisi","9 ölçüm hatası","10 soruluk kontrol listesi","Disk A / Disk B hesaplayıcı","Elek analizi","8 kaynak"],
+  tensionH:"Disk kararında birbirini çeken dört şey",
+  tension:[["Kalite","Pelet dayanımı, toz oranı"],["Tonaj","Saatlik üretim"],["Enerji","kWh/t, motor yükü"],["Ömür","Disk ve merdane aşınması"]],
+  disc:"Eğitim amaçlıdır. Kararlar sahada ölçümle doğrulanmalıdır. Girdiğin veriler bu sayfadan dışarı gönderilmez.",
+  s1h:"Kütüphane", s1m:"Peleti delik çapı tek başına belirlemez; ürünün kanal içinde ne kadar yol aldığı belirler.",
+  sv:{roller:"Merdane",feed:"Yem",pellet:"Pelet",title:"Pelet presi disk kesiti"},
+  anat:[["d","Delik çapı","Peletin çapını belirler."],["L","Etkin kanal uzunluğu","Ürünün sıkıştığı bölüm. Direnci asıl bu belirler."],["R","Kabartma","Basınç oluşturmaz, yalnız diski kalın ve dayanıklı tutar."],["T","Toplam kalınlık","T = L + R"],["h","Giriş havşası","Ürünün kanala girişini kolaylaştırır."],["g","Merdane-disk boşluğu","Yem katmanının kalınlığını ve çekişi etkiler."]],
+  termsH:"Terimler",
+  terms:[
+   ["Delik çapı","d","Kanalın çapı. Peletin çapını belirler."],
+   ["Etkin kanal uzunluğu","L","Ürünün gerçekten sıkıştığı kanal boyu. Kabartma bu boya dahil değildir."],
+   ["Sıkıştırma oranı","L/D","Etkin uzunluğun çapa oranı. Arttıkça direnç, sertlik ve enerji ihtiyacı artar."],
+   ["Kabartma","R","Kanal çıkışında genişletilmiş bölüm. Etkin uzunluğu kısaltırken diski dayanıklı tutar."],
+   ["Açık alan oranı","AA","Delik ağızlarının toplam alanının çalışma yüzeyine oranı."],
+   ["Çalışma yüzeyi","A","Merdanenin üzerinden geçtiği disk iç yüzeyi."],
+   ["Çevresel hız","v","Disk iç yüzeyinin saniyede aldığı yol. Pelet boyunu ve kırılmayı etkiler."],
+   ["Merdane-disk boşluğu","g","Yem katmanının kalınlığını belirler. Çok dar ya da çok geniş olması verimi düşürür."],
+   ["Alışma dönemi","","Yeni diskin kanal yüzeylerinin oturduğu ilk dönem. Bu dönemin verisi karşılaştırmayı yanıltır."],
+   ["Spesifik enerji","kWh/t","Bir ton ürün için harcanan enerji. Farklı tonajları aynı birimle karşılaştırmayı sağlar."],
+   ["Motor yükü","%","Motorun mil gücünün nominal gücüne oranı. Sınırın motor olup olmadığını gösterir."],
+   ["Güç faktörü ve verim","cosφ · η","Akımın ne kadarının işe dönüştüğünü gösterir. Yüke göre değişir, sabit kabul edilmemelidir."]
+  ],
+  fxH:"Formül kartları",
+  fx:[
+   ["Elektriksel güç","kW","Şebekeden çekilen gerçek güç."],
+   ["Mil gücü","kW","Motorun prese aktardığı güç."],
+   ["Motor yükü","%","Motor sınırda mı, yoksa sınır başka yerde mi?"],
+   ["Spesifik enerji","kWh/t","Farklı tonajları aynı birimle karşılaştırır."],
+   ["Net spesifik enerji","kWh/t","Boşta kaybı ayırınca ürüne giden enerji."],
+   ["Sıkıştırma oranı","−","Diskin direncini tek sayıyla özetler."],
+   ["Kabartma derinliği","mm","Kalınlığın basınç oluşturmayan kısmı."],
+   ["Çalışma yüzeyi","cm²","Açık alan oranının paydası."],
+   ["Toplam delik alanı","cm²","Ürünün geçebildiği toplam ağız alanı."],
+   ["Açık alan oranı","%","Yüzeyin ne kadarının delik olduğu."],
+   ["Çevresel hız","m/s","Merdane ile disk arasındaki çalışma hızı."],
+   ["Açık alan başına yük","kg/h·cm²","Disklerin yükünü boyuttan bağımsız karşılaştırır."],
+   ["Buhar ihtiyacı","kg/t","Hedef sıcaklık için gereken buhar."],
+   ["Ürüne verilen ısı","kWh/t","Pres enerjisinin yanında görünmeyen enerji."],
+   ["Geometrik ortalama çap","µm","Öğütmeyi tek sayıyla ifade eder."]
+  ],
+  errH:"Sık yapılan ölçüm hataları",
+  errWhy:"Neden yanıltır:",
+  err:[
+   ["cosφ'yi sabit kabul etmek","Düşük yükte güç faktörü belirgin düşer. Sabit değerle hesaplanan güç gerçekten yüksek çıkar.","Akımla birlikte cosφ'yi de ölç ya da güç analizörü kullan."],
+   ["Motor verimini yok saymak","Elektriksel güç ile mil gücü aynı şey değildir. Motor yükü olduğundan yüksek görünür.","Mil gücünü verimle hesapla, motor etiketindeki verimi kullan."],
+   ["Anlık akıma bakmak","Pres akımı sürekli dalgalanır. Tek okuma, o anki dalgaya göre yanıltır.","Aynı süre için ortalama akımı kullan."],
+   ["Boşta yükü ayırmamak","Boşta kayıp tonaja bölününce düşük tonajlı dönemler kötü görünür.","Boşta gücü bir kez ölç, net spesifik enerjiyi de hesapla."],
+   ["Planlanan tonajı kullanmak","Plan ile gerçekleşen arasındaki fark, enerji sonucuna doğrudan yansır.","Tonajı kantar ya da gerçekleşen üretimden al."],
+   ["Ürünleri karıştırmak","Farklı ürün ve formüller farklı direnç gösterir. Disk etkisi bunlarla karışır.","Yalnız aynı ürünün dönemlerini karşılaştır."],
+   ["Aynı anda değişeni ayırmamak","Bir ayar değişirken hız ya da besleme de değişmişse, etki yanlış değişkene yazılır.","Deneme boyunca diğer ayarları sabit tut ya da ayrı ayrı incele."],
+   ["Alışma dönemini katmak","Yeni diskin ilk günleri hem kalitede hem tonajda yanıltıcıdır.","Alışma dönemini karşılaştırma dışında bırak."],
+   ["Kısa denemeye güvenmek","Birkaç vardiya, hammadde ve hava koşullarının etkisini ayıramaz.","Sonucu birkaç hafta sonra tekrar kontrol et."]
+  ],
+  s3h:"Karar kontrol listesi", s3m:"Disk değiştirmeden önce bu sorulara cevap verilebiliyorsa, karar ölçüme dayanıyor demektir.",
+  check:[
+   "Kalite hedefi ve ölçüm yöntemi tanımlı mı?",
+   "Bugünkü sınır motor mu, kalite mi, besleme mi?",
+   "Mevcut durum aynı birimle (kWh/t, motor yükü) ölçüldü mü?",
+   "Karşılaştırılacak dönem aynı ürün, formül ve proses koşullarında mı?",
+   "Başarı kriteri denemeden önce yazıldı mı?",
+   "Alışma dönemi ne kadar, deneme süresi yeterli mi?",
+   "Merdane ve disk aşınma durumu biliniyor mu?",
+   "Disk ömrü ve maliyeti hesaba katıldı mı?",
+   "Deneme sırasında başka bir ayar değişti mi?",
+   "Sonuç birkaç hafta sonra tekrar kontrol edilecek mi?"
+  ],
+  print:"PDF olarak kaydet (kütüphane + kontrol listesi)",
+  s2h:"Hesaplayıcı", s2m:"İki durumu aynı birimle yan yana koyar. Tahmin yapmaz, öneri vermez; kararı ölçüm verir.",
+  example:"Örnek değerleri yükle", copyAB:"A'yı B'ye kopyala", clear:"Temizle",
+  kbd:"Enter: onayla · tekrar Enter: sonraki · ↑↓ satır · ←→ disk",
+  diskA:"Disk A", diskB:"Disk B",
+  grpE:"Elektrik", grpP:"Üretim", grpD:"Disk",
+  f:{V:"Gerilim",I:"Ortalama akım",pf:"cosφ",eta:"Motor verimi",Pn:"Nominal motor gücü",P0:"Boşta güç",Q:"Tonaj",d:"Delik çapı",L:"Etkin kanal uzunluğu",T:"Toplam kalınlık",D:"Disk iç çapı",B:"Çalışma genişliği",n:"Delik sayısı",N:"Disk devri"},
+  opt:"isteğe bağlı",
+  thMetric:"Sonuç", thDiff:"B − A", thDiffP:"B − A %",
+  o:{Pe:"Elektriksel güç",Pm:"Mil gücü",load:"Motor yükü",E:"Spesifik enerji",En:"Net spesifik enerji",LD:"Sıkıştırma oranı",R:"Kabartma derinliği",AA:"Açık alan oranı",v:"Çevresel hız",spec:"Açık alan başına yük"},
+  over:"nominal üstü",
+  w:{dT:"Kondisyoner çıkış sıcaklığı girişten düşük olamaz.",pf:"cosφ 0 ile 1 arasında olmalı.",eta:"Motor verimi %0 ile %100 arasında olmalı.",LT:"Etkin kanal uzunluğu toplam kalınlıktan büyük olamaz.",AA:"Açık alan %100'ü geçiyor: delik sayısı, çap ya da yüzey ölçüsünü kontrol et.",P0:"Boşta güç, elektriksel güçten büyük olamaz."},
+  calcDisc:"Sonuçlar girilen değerlerden hesaplanır. Buhar hesabı ısı kaybını yok sayar; gerçek tüketim daha yüksektir. Örnek değerler temsilidir, gerçek bir tesise ait değildir.",
+  closeMsg:"Bu sayfa ölçmeyi kolaylaştırır. Kararı ölçüm verir.",
+  ver:"Sürüm 07.12.2026 · Eğitim amaçlıdır · Veri toplanmaz",
+  title:"Pres ve Disk Seçimi: Kütüphane ve Hesaplayıcı",
+  lkH:"Diskin dışındaki halkalar",
+  lkM:"Pelet kalitesini disk tek başına belirlemez. Ham yağ, öğütme ve kondisyonlama aynı sonuca birlikte etki eder.",
+  links:[
+   ["◐","Ham yağ","Mikserde eklenen yağ kanal içinde kayganlaştırıcı gibi davranır, sürtünmeyi ve basıncı azaltır.","Hammaddeden gelen yağı ve mikserde eklenen yağı ayrı kaydet.","Yalnız toplam ham yağa bakmak. Aynı toplamda eklenen yağ farklıysa sonuç da farklıdır."],
+   ["◍","Öğütme","Parça boyu küçüldükçe yüzey alanı artar. Isı ve nem daha iyi işler, parçalar birbirine daha iyi bağlanır.","Elek analiziyle geometrik ortalama çapı (dgw) ölç.","Öğütmeyi \"ince\" ya da \"kalın\" diye konuşmak. Elek değişikliğini parça boyu ölçmeden değerlendirmek."],
+   ["♨","Kondisyonlama","Isı ve nem nişastayı kısmen jelatinleştirir, ürünü yumuşatır. Ürün kanalda daha kolay akar ve daha iyi bağlanır.","Sıcaklığı ürünün içinden ölç, nem artışını giriş ve çıkış numunesiyle doğrula.","Yalnız set değerine bakmak. Ölçülen ürün sıcaklığı set değerinden farklı olabilir."]
+  ],
+  lkLabels:["Ne yapar","Nasıl ölçülür","Sık yapılan hata"],
+  mxCols:["Etken","Pelet dayanımı","Pres enerjisi","Tonaj","Bedeli"],
+  mx:[
+   ["Mikserde eklenen yağ ↑","dn","dn","up","Pelet dayanımı düşer."],
+   ["Daha ince öğütme","up","dn","eq","Öğütme enerjisi artar."],
+   ["Kondisyoner sıcaklığı ↑","up","dn","up","Buhar enerjisi artar, ısıya duyarlı bileşenler etkilenebilir."],
+   ["Kondisyoner nemi ↑","up","dn","eq","Fazlası kaymaya ve tıkanmaya yol açar, soğutma yükü artar."],
+   ["Kalış süresi ↑","up","eq","eq","Kondisyoner kapasitesi ve hacmi gerekir."],
+   ["Sıkıştırma oranı (L/D) ↑","up","up","dn","Tıkanma ve ısınma riski artar."]
+  ],
+  arrows:{up:"↑ artar",dn:"↓ azalır",eq:"~ duruma bağlı"},
+  mxNote:"Yönler literatürdeki genel eğilimlerdir. Etkinin büyüklüğü her tesiste ve üründe farklıdır; kendi ölçümünle doğrula.",
+  s4h:"Elek analizi: ortalama parça boyu", s4m:"Her elekte kalan ağırlığı gir, öğütmeyi tek bir sayıyla konuş. Hesap ASABE S319 standardındaki geometrik ortalama yöntemiyle yapılır.",
+  svOpen:"Elek açıklığı (µm)", svMass:"Elekte kalan (g)", pan:"Tava", panRow:"Tava (en alt)", svErrOrder:"Elek açıklıkları yukarıdan aşağı küçülmeli: {a} µm, üstündeki {b} µm'den küçük olmalı.", svErrEmpty:"{n}. satırda elek açıklığı boş.", svSort:"Büyükten küçüğe sırala", svRet:"Kalan %", svPass:"Geçen %", svAdd:"+ Elek ekle", svDel:"Eleği sil",
+  kpiD:"Ortalama çap (dgw)", kpiS:"Dağılım (Sgw)", kpiT:"Toplam numune",
+  kpiDh:"Numunenin ortalama tane boyu", kpiSh:"1'e yakın: tekdüze · büyüdükçe: karışık", kpiTh:"Girilen ağırlıkların toplamı",
+  toA:"dgw'yi Disk A'ya aktar", toB:"dgw'yi Disk B'ye aktar",
+  svDisc:"Varsayım: en üst elekte kalanın üst sınırı açıklığın √2 katı, tavadakinin alt sınırı en küçük açıklığın yarısı alınır. Elek sayısı azaldıkça dgw yaklaşık bir değere döner; karşılaştırmalarda hep aynı elek setini kullan. Örnek değerler temsilidir.",
+  histTip:"Bir çubuğun üzerine gel ya da dokun: elek aralığı ve payı burada görünür.",
+  grpX:"Proses koşulları", grpS:"Buhar hesabı varsayımları (iki disk için ortak)",
+  fx2:{urun:"Ürün / formül adı",Tin:"Kondisyoner girişi",Tout:"Kondisyoner çıkışı",fatAdd:"Mikserde eklenen yağ",fatTot:"Toplam ham yağ",dgw:"Ortalama parça boyu (dgw)",ret:"Kalış süresi",cp:"Ürün özgül ısısı",hs:"Buhar entalpisi"},
+  o2:{steam:"Buhar ihtiyacı",moist:"Eklenen nem",heat:"Ürüne verilen ısı",Etot:"Toplam enerji (pres + ısı)"},
+  sepPres:"Pres ve disk", sepProc:"Kondisyonlama",
+  varsDiffH:"Disk dışında şunlar da farklı:", varsDiffF:"Sonuçtaki fark yalnız diske yazılamaz.",
+  varsSame:"Girilen proses koşulları iki diskte aynı. Karşılaştırma disk farkına odaklanıyor.",
+  pt:"puan", hz:"Disk devri",
+  ctaCalc:"Hesaplayıcıyı aç", ctaLib:"Kütüphaneyi oku",
+  howH:"Örnek değerler nasıl okunur?",
+  how:[["Sonuca bak","Disk B'nin spesifik enerjisi Disk A'dan yüksek."],["Disk farkını bul","B'nin kanalı daha uzun: sıkıştırma oranı 13'ten 15'e çıkıyor."],["Diğer farkları kontrol et","Sarı uyarıya göre kondisyoner çıkışı da 4 °C farklı. İki etki birbirine karışır; önce koşulları eşitle, sonra karşılaştır."]],
+  ssGo:"Sonuçlara git ↓",
+  refH:"Kaynaklar",
+  refM:"Terimler, formüller ve etki yönleri bu genel kaynaklara dayanır. Hiçbiri bir tesise ait veri içermez.",
+  refTags:["Öğütme ölçümü","Pelet kalitesi ölçütleri","Proses koşulları","Hammadde bileşenleri","Kanal sürtünmesi ve L/D","Dayanım etkenleri","Pelet kalitesi testi","Parça boyu ölçümü"],
+},
+en:{
+  brand:"Pellet Die Library", nav1:"Library", nav2:"Calculator", nav3:"Checklist", nav4:"Sieve Analysis",
+  eyebrow:"Pellet mill · Die selection",
+  h1:"Pellet Die Selection: Library and Calculator",
+  lead:"A die decision is a balance between quality, throughput, energy and wear life. Measure in the same unit first, then compare.",
+  pills:["12 terms","15 formulas","Effect direction matrix","9 measurement mistakes","10-question checklist","Die A / Die B calculator","Sieve analysis","8 references"],
+  tensionH:"Four things that pull against each other",
+  tension:[["Quality","Pellet durability, fines"],["Throughput","Output per hour"],["Energy","kWh/t, motor load"],["Wear life","Die and roller wear"]],
+  disc:"For educational use. Decisions must be verified by measurement on site. Your inputs never leave this page.",
+  s1h:"Library", s1m:"Hole diameter alone does not shape the pellet; the distance the feed travels inside the channel does.",
+  sv:{roller:"Roller",feed:"Feed",pellet:"Pellet",title:"Pellet mill die cross-section"},
+  anat:[["d","Hole diameter","Sets the pellet diameter."],["L","Effective channel length","Where the feed is compressed. This is what sets resistance."],["R","Relief","Builds no pressure; only keeps the die thick and strong."],["T","Total thickness","T = L + R"],["h","Inlet countersink","Eases the feed into the channel."],["g","Roller-die gap","Affects feed layer thickness and grip."]],
+  termsH:"Terms",
+  terms:[
+   ["Hole diameter","d","Channel diameter. Sets the pellet diameter."],
+   ["Effective channel length","L","The length over which the feed is actually compressed. Relief is not included."],
+   ["Compression ratio","L/D","Effective length divided by diameter. Higher means more resistance, harder pellets and more energy."],
+   ["Relief","R","Widened section at the channel exit. Shortens effective length while keeping the die strong."],
+   ["Open area ratio","OA","Total area of hole inlets divided by the working surface."],
+   ["Working surface","A","Inner die surface the rollers travel over."],
+   ["Peripheral speed","v","Distance the inner die surface travels per second. Affects pellet length and breakage."],
+   ["Roller-die gap","g","Sets feed layer thickness. Too tight or too wide both reduce efficiency."],
+   ["Break-in period","","The first days while channel surfaces settle. Data from this period distorts comparisons."],
+   ["Specific energy","kWh/t","Energy per tonne of product. Lets different throughputs be compared in one unit."],
+   ["Motor load","%","Shaft power divided by rated power. Shows whether the motor is the limit."],
+   ["Power factor and efficiency","cosφ · η","How much of the current turns into work. Changes with load; never assume a constant."]
+  ],
+  fxH:"Formula cards",
+  fx:[
+   ["Electrical power","kW","Real power drawn from the grid."],
+   ["Shaft power","kW","Power the motor delivers to the mill."],
+   ["Motor load","%","Is the motor the limit, or is it somewhere else?"],
+   ["Specific energy","kWh/t","Compares different throughputs in one unit."],
+   ["Net specific energy","kWh/t","Energy going into the product once idle losses are removed."],
+   ["Compression ratio","−","Summarises die resistance in a single number."],
+   ["Relief depth","mm","The part of the thickness that builds no pressure."],
+   ["Working surface","cm²","Denominator of the open area ratio."],
+   ["Total hole area","cm²","Total inlet area the feed can pass through."],
+   ["Open area ratio","%","How much of the surface is holes."],
+   ["Peripheral speed","m/s","Working speed between roller and die."],
+   ["Load per open area","kg/h·cm²","Compares die loading regardless of size."],
+   ["Steam required","kg/t","Steam needed to reach the target temperature."],
+   ["Heat added to mash","kWh/t","The energy that sits beside mill energy, unseen."],
+   ["Geometric mean diameter","µm","Expresses grinding in a single number."]
+  ],
+  errH:"Common measurement mistakes",
+  errWhy:"Why it misleads:",
+  err:[
+   ["Assuming a constant cosφ","Power factor drops sharply at low load. Power calculated with a fixed value comes out too high.","Measure cosφ along with current, or use a power analyser."],
+   ["Ignoring motor efficiency","Electrical power and shaft power are not the same. Motor load looks higher than it is.","Calculate shaft power with efficiency from the motor nameplate."],
+   ["Reading instantaneous current","Mill current fluctuates constantly. A single reading reflects that moment's swing.","Use the average current over the same period."],
+   ["Not separating idle load","Idle loss divided by throughput makes low-output periods look worse.","Measure idle power once and also calculate net specific energy."],
+   ["Using planned tonnage","The gap between plan and actual feeds straight into the energy result.","Take tonnage from the weighbridge or actual production."],
+   ["Mixing products","Different products and formulas resist differently. Their effect blends with the die's.","Compare only periods of the same product."],
+   ["Not separating simultaneous changes","If speed or feed rate changed while a setting changed, the effect is credited to the wrong variable.","Keep other settings fixed during the trial, or examine them separately."],
+   ["Including the break-in period","A new die's first days mislead on both quality and throughput.","Leave the break-in period out of the comparison."],
+   ["Trusting a short trial","A few shifts cannot separate raw material and weather effects.","Check the result again a few weeks later."]
+  ],
+  s3h:"Decision checklist", s3m:"If these questions can be answered before changing a die, the decision rests on measurement.",
+  check:[
+   "Is the quality target and its test method defined?",
+   "Is today's limit the motor, the quality or the feed?",
+   "Has the current state been measured in the same unit (kWh/t, motor load)?",
+   "Is the comparison period on the same product, formula and process conditions?",
+   "Was the success criterion written down before the trial?",
+   "How long is break-in, and is the trial long enough?",
+   "Is the wear state of rollers and die known?",
+   "Have die life and cost been considered?",
+   "Did any other setting change during the trial?",
+   "Will the result be checked again a few weeks later?"
+  ],
+  print:"Save as PDF (library + checklist)",
+  s2h:"Calculator", s2m:"Puts two cases side by side in the same units. It does not predict or recommend; measurement decides.",
+  example:"Load example values", copyAB:"Copy A to B", clear:"Clear",
+  kbd:"Enter: confirm · Enter again: next · ↑↓ row · ←→ die",
+  diskA:"Die A", diskB:"Die B",
+  grpE:"Electrical", grpP:"Production", grpD:"Die",
+  f:{V:"Voltage",I:"Average current",pf:"cosφ",eta:"Motor efficiency",Pn:"Rated motor power",P0:"Idle power",Q:"Throughput",d:"Hole diameter",L:"Effective channel length",T:"Total thickness",D:"Die inner diameter",B:"Working width",n:"Number of holes",N:"Die speed"},
+  opt:"optional",
+  thMetric:"Result", thDiff:"B − A", thDiffP:"B − A %",
+  o:{Pe:"Electrical power",Pm:"Shaft power",load:"Motor load",E:"Specific energy",En:"Net specific energy",LD:"Compression ratio",R:"Relief depth",AA:"Open area ratio",v:"Peripheral speed",spec:"Load per open area"},
+  over:"above rated",
+  w:{dT:"Conditioner outlet temperature cannot be below inlet.",pf:"cosφ must be between 0 and 1.",eta:"Motor efficiency must be between 0% and 100%.",LT:"Effective channel length cannot exceed total thickness.",AA:"Open area exceeds 100%: check hole count, diameter or surface dimensions.",P0:"Idle power cannot exceed electrical power."},
+  calcDisc:"Results are calculated from your inputs. The steam calculation ignores heat losses; actual consumption is higher. Example values are illustrative and do not belong to any real plant.",
+  closeMsg:"This page makes measuring easier. Measurement makes the decision.",
+  ver:"Version 07.12.2026 · Educational use · No data collected",
+  title:"Pellet Die Selection: Library and Calculator",
+  lkH:"Links beyond the die",
+  lkM:"The die alone does not set pellet quality. Fat, grinding and conditioning act on the same result together.",
+  links:[
+   ["◐","Fat","Fat added at the mixer acts as a lubricant in the channel, reducing friction and pressure.","Record fat from raw materials and fat added at the mixer separately.","Looking only at total crude fat. With the same total, a different added-fat level gives a different result."],
+   ["◍","Grinding","Smaller particles mean more surface area. Heat and moisture work better and particles bind better.","Measure the geometric mean diameter (dgw) with a sieve analysis.","Calling grinding \"fine\" or \"coarse\". Judging a screen change without measuring particle size."],
+   ["♨","Conditioning","Heat and moisture partly gelatinise starch and soften the mash. It flows through the channel more easily and binds better.","Measure temperature inside the product; confirm moisture gain with inlet and outlet samples.","Looking only at the set point. Measured product temperature can differ from it."]
+  ],
+  lkLabels:["What it does","How to measure","Common mistake"],
+  mxCols:["Factor","Pellet durability","Mill energy","Throughput","Trade-off"],
+  mx:[
+   ["Fat added at mixer ↑","dn","dn","up","Pellet durability drops."],
+   ["Finer grinding","up","dn","eq","Grinding energy rises."],
+   ["Conditioning temperature ↑","up","dn","up","Steam energy rises; heat-sensitive ingredients may be affected."],
+   ["Conditioning moisture ↑","up","dn","eq","Too much causes slipping and choking, and adds cooling load."],
+   ["Retention time ↑","up","eq","eq","Needs conditioner capacity and volume."],
+   ["Compression ratio (L/D) ↑","up","up","dn","Higher risk of choking and overheating."]
+  ],
+  arrows:{up:"↑ up",dn:"↓ down",eq:"~ depends"},
+  mxNote:"Directions are general trends from the literature. The size of each effect differs by plant and product; verify with your own measurements.",
+  s4h:"Sieve analysis: mean particle size", s4m:"Enter the mass retained on each sieve and talk about grinding in a single number. Calculated with the geometric mean method of ASABE S319.",
+  svOpen:"Sieve opening (µm)", svMass:"Retained (g)", pan:"Pan", panRow:"Pan (bottom)", svErrOrder:"Sieve openings must decrease from top to bottom: {a} µm must be smaller than the {b} µm sieve above it.", svErrEmpty:"Sieve opening is empty in row {n}.", svSort:"Sort largest to smallest", svRet:"Retained %", svPass:"Passing %", svAdd:"+ Add sieve", svDel:"Remove sieve",
+  kpiD:"Mean diameter (dgw)", kpiS:"Spread (Sgw)", kpiT:"Total sample",
+  kpiDh:"Average particle size of the sample", kpiSh:"Near 1: uniform · higher: mixed", kpiTh:"Sum of the masses entered",
+  toA:"Send dgw to Die A", toB:"Send dgw to Die B",
+  svDisc:"Assumption: the upper bound of the top sieve is √2 times its opening; the lower bound of the pan is half the smallest opening. With fewer sieves dgw becomes an approximation; always use the same sieve set when comparing. Example values are illustrative.",
+  histTip:"Hover over or tap a bar to see the sieve range and its share.",
+  grpX:"Process conditions", grpS:"Steam assumptions (shared by both dies)",
+  fx2:{urun:"Product / formula name",Tin:"Conditioner inlet",Tout:"Conditioner outlet",fatAdd:"Fat added at mixer",fatTot:"Total crude fat",dgw:"Mean particle size (dgw)",ret:"Retention time",cp:"Mash specific heat",hs:"Steam enthalpy"},
+  o2:{steam:"Steam required",moist:"Moisture added",heat:"Heat added to mash",Etot:"Total energy (mill + heat)"},
+  sepPres:"Mill and die", sepProc:"Conditioning",
+  varsDiffH:"Besides the die, these also differ:", varsDiffF:"The difference in results cannot be credited to the die alone.",
+  varsSame:"The process conditions entered are the same for both dies. The comparison focuses on the die.",
+  pt:"pts", hz:"Die speed",
+  ctaCalc:"Open the calculator", ctaLib:"Read the library",
+  howH:"How to read the example values",
+  how:[["Look at the result","Die B's specific energy is higher than Die A's."],["Find the die difference","B has a longer channel: compression ratio rises from 13 to 15."],["Check the other differences","The yellow note shows the conditioner outlet also differs by 4 °C. The two effects blend; equalise conditions first, then compare."]],
+  ssGo:"Go to results ↓",
+  refH:"References",
+  refM:"Terms, formulas and effect directions rest on these general sources. None of them contains data from any plant.",
+  refTags:["Grinding measurement","Pellet quality criteria","Process conditions","Feedstuff components","Channel friction and L/D","Durability factors","Pellet quality testing","Particle size measurement"],
+}};
+
+/* Kaynaklar: yazarlar, yıl, başlık, yayın, bağlantı (künyeler 07.12.2026'da doğrulandı) */
+const REFS = [
+ ["ASABE","2023","ANSI/ASAE S319.5: Method of Determining and Expressing Fineness of Feed Materials by Sieving","American Society of Agricultural and Biological Engineers, St. Joseph, MI","https://webstore.ansi.org/standards/asabe/ansiasaes319aug2023"],
+ ["Thomas, M., van der Poel, A.F.B.","1996","Physical quality of pelleted animal feed. 1. Criteria for pellet quality","Animal Feed Science and Technology 61, 89–112",""],
+ ["Thomas, M., van Zuilichem, D.J., van der Poel, A.F.B.","1997","Physical quality of pelleted animal feed. 2. Contribution of processes and its conditions","Animal Feed Science and Technology 64, 173–192","https://doi.org/10.1016/S0377-8401(96)01058-9"],
+ ["Thomas, M., van Vliet, T., van der Poel, A.F.B.","1998","Physical quality of pelleted animal feed. 3. Contribution of feedstuff components","Animal Feed Science and Technology 70, 59–78","https://doi.org/10.1016/S0377-8401(97)00072-2"],
+ ["Holm, J.K., Henriksen, U.B., Hustad, J.E., Sørensen, L.H.","2006","Toward an understanding of controlling parameters in softwood and hardwood pellets production","Energy & Fuels 20(6), 2686–2694","https://doi.org/10.1021/ef0503360"],
+ ["Kaliyan, N., Morey, R.V.","2009","Factors affecting strength and durability of densified biomass products","Biomass and Bioenergy 33(3), 337–359","https://doi.org/10.1016/j.biombioe.2008.08.005"],
+ ["Stark, C., Fahrenholz, A.","2015","Evaluating Pellet Quality (MF3228)","Kansas State University Research and Extension","https://bookstore.ksre.ksu.edu/download/evaluating-pellet-quality_MF3228"],
+ ["Stark, C., Kalivoda, J.","2016","Evaluating Particle Size of Feedstuffs (MF3342)","Kansas State University Research and Extension","https://bookstore.ksre.ksu.edu/download/evaluating-particle-size-of-feedstuffs_MF3342"]
+];
+
+const FX = [
+ "P<sub>e</sub> = √3 · V · I · cosφ / 1000",
+ "P<sub>m</sub> = P<sub>e</sub> · η",
+ "Yük = P<sub>m</sub> / P<sub>nom</sub> · 100",
+ "E = P<sub>e</sub> / Q",
+ "E<sub>net</sub> = (P<sub>e</sub> − P<sub>0</sub>) / Q",
+ "L/D = L / d",
+ "R = T − L",
+ "A = π · D<sub>iç</sub> · B / 100",
+ "A<sub>d</sub> = n · π · d² / 4 / 100",
+ "AA = A<sub>d</sub> / A · 100",
+ "v = π · D<sub>iç</sub> · N / 60000",
+ "q = Q · 1000 / A<sub>d</sub>",
+ "m<sub>b</sub> = 1000·c<sub>p</sub>·ΔT / (h<sub>b</sub> − 4,19·T<sub>ç</sub>)",
+ "H = c<sub>p</sub> · ΔT · 1000 / 3600",
+ "d<sub>gw</sub> = 10^(ΣW<sub>i</sub>·log d̄<sub>i</sub> / ΣW<sub>i</sub>)"
+];
+const FX_EN = FX.map(s=>s.replace("Yük","Load").replace(/D<sub>iç<\/sub>/g,"D<sub>in</sub>").replace("AA =","OA =").replace("T<sub>ç</sub>","T<sub>out</sub>").replace("4,19","4.19"));
+
+/* Girdi tanımları: anahtar, birim, grup, örnek A, örnek B, isteğe bağlı */
+const FIELDS = [
+ ["V","V","E",400,400],["I","A","E",380,395],["pf","−","E",0.86,0.86],["eta","%","E",95,95],["Pn","kW","E",250,250],["P0","kW","E",28,28,true],
+ ["Q","t/h","P",18,17.2],
+ ["d","mm","D",4,4],["L","mm","D",52,60],["T","mm","D",70,70],["D","mm","D",760,760],["B","mm","D",180,180],["n","adet|pcs","D",10200,10200],["N","d/dk|rpm","D",220,220],
+ ["urun","","X","Örnek-1|Sample-1","Örnek-1|Sample-1",false,true],["Tin","°C","X",20,20],["Tout","°C","X",80,84],["fatAdd","%","X",1.0,1.0],["fatTot","%","X",4.5,4.5,true],["dgw","µm","X",650,650],["ret","s","X",45,45,true]
+];
+const SHARED = [["cp","kJ/kg·K",1.7],["hs","kJ/kg",2725]];
+/* değişken uyarısında karşılaştırılan alanlar: anahtar, ondalık, birim */
+const VARS = [["urun"],["Tout",0,"°C"],["Tin",0,"°C"],["fatAdd",1,"pt"],["fatTot",1,"pt"],["dgw",0,"µm"],["ret",0,"s"],["N",0,"d/dk|rpm"]];
+
+let lang = localStorage.getItem("pdk_lang") || ((navigator.language||"tr").toLowerCase().startsWith("tr") ? "tr" : "en");
+const vals = {a:{}, b:{}, s:{}};
+try{ const s = JSON.parse(localStorage.getItem("pdk_vals")||"null"); if(s){vals.a=s.a||{};vals.b=s.b||{};vals.s=s.s||{};} }catch(e){}
+SHARED.forEach(([k,,v])=>{ if(vals.s[k]==null||vals.s[k]==="") vals.s[k]=String(v); });
+const exVal = v => typeof v==="string"&&v.includes("|") ? v.split("|")[lang==="tr"?0:1] : String(v);
+try{ localStorage.removeItem("pdk_checks"); }catch(e){}
+
+const $ = s=>document.querySelector(s);
+const nf = (x,dig)=> (x==null||!isFinite(x)) ? "–" : new Intl.NumberFormat(lang==="tr"?"tr-TR":"en-GB",{minimumFractionDigits:dig,maximumFractionDigits:dig}).format(x);
+const unitTxt = u => u.includes("|") ? u.split("|")[lang==="tr"?0:1] : u;
+const parse = s => { if(s==null||s==="") return null; const x = parseFloat(String(s).replace(",",".")); return isFinite(x)?x:null; };
+const fmtIn = x => lang==="tr" ? String(x).replace(".",",") : String(x);
+const esc = x => String(x).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+function renderStatic(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  document.querySelectorAll("[data-i]").forEach(el=>{ const v=t[el.dataset.i]; if(typeof v==="string") el.textContent=v; });
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.lang===lang));
+  $("#svRoller").textContent=t.sv.roller; $("#svFeed").textContent=t.sv.feed; $("#svPellet").textContent=t.sv.pellet; $("#anatTitle").textContent=t.sv.title;
+  const PT=["terms","formulas","matris","errors","kontrol","hesap","elek","refs"];
+  $("#pills").innerHTML = t.pills.map((p,i)=>`<a class="pill" href="#${PT[i]}">${p}</a>`).join("");
+  $("#tension").innerHTML = t.tension.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+  $("#anatLegend").innerHTML = t.anat.map(([k,b,s])=>`<div class="lg"><span class="k">${k}</span><div><b>${b}</b><span>${s}</span></div></div>`).join("");
+  $("#terms").innerHTML = t.terms.map(([n,s,d])=>`<div class="card term"><b>${n}${s?`<small>${s}</small>`:""}</b><span>${d}</span></div>`).join("");
+  const fx = lang==="tr"?FX:FX_EN;
+  $("#formulas").innerHTML = t.fx.map(([n,u,w],i)=>`<div class="card fx"><div class="t">${n}</div><div class="f${fx[i].replace(/<[^>]+>/g,"").length>31?" sm":""}">${fx[i]}</div><div class="u">[${u}]</div><div class="w">${w}</div></div>`).join("");
+  $("#links").innerHTML = t.links.map(([ic,h,a,b,c])=>`<div class="card lk"><div class="t"><i>${ic}</i>${h}</div><dl><div><dt>${t.lkLabels[0]}</dt><dd>${a}</dd></div><div><dt>${t.lkLabels[1]}</dt><dd>${b}</dd></div><div><dt class="bad">${t.lkLabels[2]}</dt><dd>${c}</dd></div></dl></div>`).join("");
+  $("#mxHead").innerHTML = "<tr>"+t.mxCols.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+  $("#mxBody").innerHTML = t.mx.map(([f,a,b,c,n])=>`<tr><td><b>${f}</b></td>${[a,b,c].map((x,j)=>`<td data-l="${t.mxCols[j+1]}"><span class="ar ${x}">${t.arrows[x]}</span></td>`).join("")}<td data-l="${t.mxCols[4]}">${n}</td></tr>`).join("");
+  $("#errors").innerHTML = t.err.map(([h,why,fix],i)=>`<div class="card err"><div class="h"><i>${String(i+1).padStart(2,"0")}</i><span>${h}</span></div><p>${why}</p><p class="fix">${fix}</p></div>`).join("");
+  $("#howto").innerHTML = `<div class="hw-h">${t.howH}</div><ol>${t.how.map(([h,d])=>`<li><b>${h}</b><span>${d}</span></li>`).join("")}</ol>`;
+  $("#refs").innerHTML = REFS.map(([au,y,ti,so,url],i)=>`<li>${au} (${y}). <b>${ti}</b>. ${so}.${url?` <a href="${url}" target="_blank" rel="noopener">${url.replace(/^https:\/\//,"")}</a>`:""}<span class="tg">${t.refTags[i]}</span></li>`).join("");
+  $("#checklist").innerHTML =t.check.map((q,i)=>`<div class="it"><span class="n">${String(i+1).padStart(2,"0")}</span><span class="q">${q}</span></div>`).join("");
+  renderFields();
+  calc();
+  renderSieve();
+}
+
+function renderFields(){
+  const t = T[lang];
+  ["a","b"].forEach(c=>{
+    let html="", g="";
+    FIELDS.forEach(([k,u,grp,, ,opt,txt])=>{
+      if(grp!==g){ g=grp; html+=`<div class="grp">${t["grp"+grp]}</div>`; }
+      const v = vals[c][k]; const lbl = t.f[k]||t.fx2[k];
+      const val = v!=null&&v!=="" ? (txt?esc(v):fmtIn(v)) : "";
+      html+=`<div class="row"><label for="${c}_${k}">${lbl}${opt?`<small>(${t.opt})</small>`:""}</label><input id="${c}_${k}" class="nv${txt?" txt":""}" data-k="${k}" data-c="${c}" ${txt?'data-t="1" maxlength="24"':'inputmode="decimal"'} autocomplete="off" value="${val}"><span class="unit">${unitTxt(u)}</span></div>`;
+    });
+    document.querySelector(`.col.${c} .fields`).innerHTML = html;
+  });
+  $("#shared").innerHTML = `<div class="grp">${t.grpS}</div>`+SHARED.map(([k,u])=>`<div class="row"><label for="s_${k}">${t.fx2[k]}</label><input id="s_${k}" class="nv" data-k="${k}" data-c="s" inputmode="decimal" autocomplete="off" value="${vals.s[k]!=null?fmtIn(vals.s[k]):""}"><span class="unit">${u}</span></div>`).join("");
+}
+
+function compute(c){
+  const g = k => parse(vals[c][k]);
+  const V=g("V"),I=g("I"),pf=g("pf"),eta=g("eta"),Pn=g("Pn"),P0=g("P0"),Q=g("Q"),d=g("d"),L=g("L"),Tt=g("T"),D=g("D"),B=g("B"),n=g("n"),N=g("N");
+  const r={_w:[]};
+  r.Pe = (V&&I&&pf!=null) ? Math.sqrt(3)*V*I*pf/1000 : null;
+  r.Pm = (r.Pe!=null&&eta!=null) ? r.Pe*eta/100 : null;
+  r.load = (r.Pm!=null&&Pn) ? r.Pm/Pn*100 : null;
+  r.E = (r.Pe!=null&&Q) ? r.Pe/Q : null;
+  r.En = (r.Pe!=null&&Q&&P0!=null) ? (r.Pe-P0)/Q : null;
+  r.LD = (L&&d) ? L/d : null;
+  r.R = (Tt!=null&&L!=null) ? Tt-L : null;
+  const A = (D&&B) ? Math.PI*D*B : null;           // mm²
+  const holes = (n&&d) ? n*Math.PI*d*d/4 : null;   // mm²
+  r.AA = (A&&holes) ? holes/A*100 : null;
+  r.v = (D&&N) ? Math.PI*D*N/60000 : null;
+  r.spec = (Q&&holes) ? (Q*1000)/(holes/100) : null; // kg/h per cm²
+  const Tin=g("Tin"), Tout=g("Tout"), cp=parse(vals.s.cp), hs=parse(vals.s.hs);
+  const dT = (Tin!=null&&Tout!=null) ? Tout-Tin : null;
+  r.steam = (dT!=null&&dT>0&&cp&&hs&&hs>4.19*Tout) ? 1000*cp*dT/(hs-4.19*Tout) : null;
+  r.moist = r.steam!=null ? r.steam/10 : null;
+  r.heat = (dT!=null&&dT>0&&cp) ? cp*dT*1000/3600 : null;
+  r.Etot = (r.E!=null&&r.heat!=null) ? r.E+r.heat : null;
+  if(dT!=null&&dT<0) r._w.push("dT");
+  if(pf!=null&&(pf<=0||pf>1)) r._w.push("pf");
+  if(eta!=null&&(eta<=0||eta>100)) r._w.push("eta");
+  if(L!=null&&Tt!=null&&L>Tt) r._w.push("LT");
+  if(r.AA!=null&&r.AA>100) r._w.push("AA");
+  if(P0!=null&&r.Pe!=null&&P0>r.Pe) r._w.push("P0");
+  return r;
+}
+
+const OUT = [["#sepPres"],["Pe","kW",1],["Pm","kW",1],["load","%",1],["E","kWh/t",2],["En","kWh/t",2],["LD","−",1],["R","mm",1],["AA","%",1],["v","m/s",2],["spec","kg/h·cm²",2],["#sepProc"],["steam","kg/t",1],["moist","%",2],["heat","kWh/t",2],["Etot","kWh/t",2]];
+
+function calc(){
+  const t=T[lang]; const A=compute("a"), B=compute("b");
+  $("#outBody").innerHTML = OUT.map(([k,u,dig])=>{
+    if(k[0]==="#") return `<tr class="sep"><td colspan="5">${t[k.slice(1)]}</td></tr>`;
+    const a=A[k], b=B[k];
+    const diff=(a!=null&&b!=null)?b-a:null, dp=(diff!=null&&a)?diff/a*100:null;
+    const sign = x => x==null?"–":(x>0?"+":x<0?"−":"")+nf(Math.abs(x),dig);
+    let ca=`<span class="va">${nf(a,dig)}</span>`, cb=`<span class="vb">${nf(b,dig)}</span>`;
+    if(k==="load"){
+      const m=(x,cls)=> x==null?"":`<div class="meter ${cls}${x>100?" over":""}" title="${nf(x,1)} %"><i style="width:${Math.min(x,100)}%"></i></div>`;
+      if(a>100) ca+=`<span class="flag">▲ ${t.over}</span>`;
+      if(b>100) cb+=`<span class="flag">▲ ${t.over}</span>`;
+      ca=`<div class="cell-m">${ca}${m(a,"")}</div>`; cb=`<div class="cell-m">${cb}${m(b,"b")}</div>`;
+    }
+    return `<tr><td>${t.o[k]||t.o2[k]}<small>${u}</small></td><td>${ca}</td><td>${cb}</td><td class="d">${sign(diff)}</td><td class="d hide-s">${dp==null?"–":(dp>0?"+":dp<0?"−":"")+nf(Math.abs(dp),1)+" %"}</td></tr>`;
+  }).join("");
+  $("#ssum").innerHTML = `<div class="ss-in">${[["E",2,"kWh/t"],["load",1,"%"],["Etot",2,"kWh/t"]].map(([k,d,u])=>{ const a=A[k], b=B[k], dp=(a!=null&&b!=null&&a)?(b-a)/a*100:null;
+    return `<div class="ss"><span>${t.o[k]||t.o2[k]} <small>${u}</small></span><b><i class="a"><small>A</small>${nf(a,d)}</i><i class="b"><small>B</small>${nf(b,d)}</i><em>${dp==null?"":(dp>0?"+":dp<0?"−":"")+nf(Math.abs(dp),1)+" %"}</em></b></div>`; }).join("")}<a class="ss-go" href="#sonuc">${t.ssGo}</a></div>`;
+  const w=[]; [["a",A,t.diskA],["b",B,t.diskB]].forEach(([c,r,name])=>r._w.forEach(k=>w.push(`<div class="warn"><b>▲ ${name}:</b> ${t.w[k]}</div>`)));
+  $("#warns").innerHTML=w.join("");
+  const diffs=[]; let filled=0;
+  VARS.forEach(([k,dig,u])=>{
+    const ra=vals.a[k], rb=vals.b[k]; if(ra==null||ra===""||rb==null||rb==="") return; filled++;
+    const lbl = k==="N" ? t.hz : t.fx2[k];
+    if(k==="urun"){ if(String(ra).trim().toLowerCase()!==String(rb).trim().toLowerCase()) diffs.push(`${lbl}: ${esc(ra)} → ${esc(rb)}`); return; }
+    const a=parse(ra), b=parse(rb); if(a==null||b==null) return;
+    if(Math.abs(b-a) > Math.max(1e-9, Math.abs(a)*0.001)){
+      const un = u==="pt" ? t.pt : unitTxt(u);
+      diffs.push(`${lbl}: ${nf(a,dig)} → ${nf(b,dig)} ${un} (${b>a?"+":"−"}${nf(Math.abs(b-a),dig)})`);
+    }
+  });
+  $("#vars").innerHTML = !filled ? "" : diffs.length
+    ? `<div class="vars diff"><span class="ic">▲</span><div><b>${t.varsDiffH}</b><ul>${diffs.map(d=>`<li>${d}</li>`).join("")}</ul><div style="margin-top:6px;font-weight:600">${t.varsDiffF}</div></div></div>`
+    : `<div class="vars same"><span class="ic">✓</span><div>${t.varsSame}</div></div>`;
+  document.querySelectorAll(".col .row input").forEach(inp=>{
+    const r = inp.dataset.c==="a"?A:B; const k=inp.dataset.k;
+    const bad = ((k==="Tin"||k==="Tout")&&r._w.includes("dT"))||(k==="pf"&&r._w.includes("pf"))||(k==="eta"&&r._w.includes("eta"))||((k==="L"||k==="T")&&r._w.includes("LT"))||(k==="P0"&&r._w.includes("P0"));
+    inp.classList.toggle("bad",bad);
+  });
+}
+
+/* ASABE S319: elek serisi (µm), örnek elek üstü ağırlıklar (g), son eleman tava */
+const SV_OPEN = [3350,2360,1700,1180,600];
+const SV_EX = [0,1,5,12,37,45];
+const SV_MAX = 20;
+const exampleSieve = () => ({open:SV_OPEN.map(String), mass:SV_EX.map(String)});
+let sieve; try{ sieve = JSON.parse(localStorage.getItem("pdk_sieve5")||"null"); }catch(e){}
+if(!sieve||!sieve.open||!sieve.mass) sieve = exampleSieve();
+function saveSieve(){ localStorage.setItem("pdk_sieve5", JSON.stringify(sieve)); }
+let svLast = null;
+function sieveStats(){
+  const op = sieve.open.map(parse), ms = sieve.mass.map(parse);
+  const Wall = ms.reduce((a,x)=>a+(x||0),0);
+  for(let i=0;i<op.length;i++){
+    if(op[i]==null||op[i]<=0){ if(Wall>0) return {err:"empty",i,W:Wall,ms}; continue; }
+    if(i>0&&op[i-1]!=null&&op[i]>=op[i-1]) return {err:"order",i,a:op[i],b:op[i-1],W:Wall,ms};
+  }
+  const rows=[]; let W=0;
+  for(let i=0;i<=op.length;i++){
+    const isPan = i===op.length, w = ms[i]||0;
+    const lo = isPan ? (op[op.length-1]||0)/2 : op[i];
+    const hi = i===0 ? (op[0]||0)*Math.SQRT2 : op[i-1];
+    if(!lo||!hi||lo<=0||hi<=lo){ if(w>0) return null; rows.push({lo,hi,w:0,bad:!isPan}); continue; }
+    rows.push({lo,hi,w,dm:Math.sqrt(lo*hi),isPan}); W+=w;
+  }
+  if(W<=0) return {rows,W:0};
+  let sl=0; rows.forEach(r=>{ if(r.w>0) sl+=r.w*Math.log10(r.dm); });
+  const ld=sl/W; let sv=0; rows.forEach(r=>{ if(r.w>0) sv+=r.w*Math.pow(Math.log10(r.dm)-ld,2); });
+  return {rows,W,dgw:Math.pow(10,ld),sgw:Math.pow(10,Math.sqrt(sv/W))};
+}
+function renderSieve(){
+  const t=T[lang];
+  $("#svBody").innerHTML = sieve.open.map((o,i)=>`<tr><td><input class="nv" id="so_${i}" data-c="so" data-k="${i}" inputmode="decimal" autocomplete="off" value="${o!==""?fmtIn(o):""}"></td><td><input class="nv" id="sm_${i}" data-c="sm" data-k="${i}" inputmode="decimal" autocomplete="off" value="${sieve.mass[i]!=null&&sieve.mass[i]!==""?fmtIn(sieve.mass[i]):""}"></td><td class="num" id="sp_${i}">–</td><td class="num pass" id="sc_${i}">–</td><td class="x"><button type="button" class="del" data-del="${i}" aria-label="${t.svDel}" title="${t.svDel}"${sieve.open.length<=1?" disabled":""}>×</button></td></tr>`).join("")
+   + `<tr><td class="pan">${t.panRow}</td><td><input class="nv" id="sm_${sieve.open.length}" data-c="sm" data-k="${sieve.open.length}" inputmode="decimal" autocomplete="off" value="${sieve.mass[sieve.open.length]!=null&&sieve.mass[sieve.open.length]!==""?fmtIn(sieve.mass[sieve.open.length]):""}"></td><td class="num" id="sp_${sieve.open.length}">–</td><td class="num pass"></td><td class="x"></td></tr>`;
+  $("#svAdd").disabled = sieve.open.length>=SV_MAX;
+  calcSieve();
+}
+function calcSieve(){
+  const t=T[lang], st=sieveStats();
+  const k=(lab,val,u,h)=>`<div class="kpi"><span>${lab}</span><b>${val}</b><small>${u}</small><em>${h}</em></div>`;
+  const ok = st&&!st.err;
+  $("#toA").disabled = $("#toB").disabled = !(ok&&st.W>0);
+  svLast = ok&&st.W>0 ? st.dgw : null;
+  $("#kpis").innerHTML = k(t.kpiD, ok&&st.W>0?nf(st.dgw,0):"–","µm",t.kpiDh)+k(t.kpiS, ok&&st.W>0?nf(st.sgw,2):"–","",t.kpiSh)+k(t.kpiT, st?nf(st.W,1):"–","g",t.kpiTh);
+  document.querySelectorAll(".sv-tab input.bad").forEach(el=>el.classList.remove("bad"));
+  const errBox=$("#svErr"), histBox=$("#hist").parentElement;
+  if(!ok){
+    if(st){
+      st.ms.forEach((w,i)=>{ const el=document.getElementById("sp_"+i); if(el) el.textContent = st.W>0 ? nf((w||0)/st.W*100,1) : "–"; });
+      sieve.open.forEach((_,i)=>{ const el=document.getElementById("sc_"+i); if(el) el.textContent="–"; });
+      const bad=document.getElementById("so_"+st.i); if(bad) bad.classList.add("bad");
+      errBox.innerHTML = st.err==="order"
+        ? `<span class="ic">▲</span><span>${t.svErrOrder.replace("{a}",nf(st.a,0)).replace("{b}",nf(st.b,0))}</span><button class="btn" type="button" id="svSort">${t.svSort}</button>`
+        : `<span class="ic">▲</span><span>${t.svErrEmpty.replace("{n}",st.i+1)}</span>`;
+      errBox.hidden=false;
+    }
+    $("#hist").innerHTML=""; histBox.style.display="none"; return;
+  }
+  errBox.hidden=true; errBox.innerHTML=""; histBox.style.display="";
+  st.rows.forEach((r,i)=>{ const el=document.getElementById("sp_"+i); if(el) el.textContent = st.W>0 ? nf(r.w/st.W*100,1) : "–"; });
+  let below=st.W; st.rows.forEach((r,i)=>{ below-=r.w; const el=document.getElementById("sc_"+i); if(el) el.textContent = st.W>0 ? nf(Math.max(0,below)/st.W*100,1) : "–"; });
+  const n=st.rows.length, W0=560, H0=230, padL=40, padB=40, padT=10, bw=(W0-padL-8)/n;
+  const pc = st.rows.map(r=> st.W>0 ? r.w/st.W*100 : 0), mx=Math.max(10, Math.ceil(Math.max(...pc)/10)*10);
+  const y = v => padT + (H0-padT-padB)*(1-v/mx);
+  let svg = "";
+  for(let gv=0; gv<=mx; gv+=mx/2){ svg+=`<line x1="${padL}" x2="${W0-8}" y1="${y(gv)}" y2="${y(gv)}" stroke="#e2e5e9"/><text x="${padL-6}" y="${y(gv)+4}" text-anchor="end">${lang==="tr"?"%"+nf(gv,0):nf(gv,0)+"%"}</text>`; }
+  st.rows.forEach((r,i)=>{
+    const x = padL + i*bw + 2, h = (H0-padB) - y(pc[i]);
+    const lab = r.isPan ? t.pan : nf(sieve.open[i]?parse(sieve.open[i]):0,0);
+    const tip = r.isPan ? `${t.pan} (&lt; ${nf(r.hi,0)} µm): ${nf(pc[i],1)} %` : `${nf(r.lo,0)}–${nf(r.hi,0)} µm: ${nf(pc[i],1)} %`;
+    svg += `<rect class="hit" x="${padL+i*bw}" y="${padT}" width="${bw}" height="${H0-padT-padB}" fill="transparent" data-tip="${tip}" data-bar="${i}"/>`;
+    if(h>0) svg += `<path class="bar" data-bar="${i}" d="M${x} ${H0-padB} V${y(pc[i])+Math.min(4,h)} q0 -${Math.min(4,h)} ${Math.min(4,h)} -${Math.min(4,h)} H${x+bw-4-Math.min(4,h)} q${Math.min(4,h)} 0 ${Math.min(4,h)} ${Math.min(4,h)} V${H0-padB} Z" pointer-events="none"/>`;
+    svg += `<text x="${x+(bw-4)/2}" y="${H0-padB+16}" text-anchor="middle" transform="rotate(-40 ${x+(bw-4)/2} ${H0-padB+16})">${lab}</text>`;
+  });
+  svg += `<line x1="${padL}" x2="${W0-8}" y1="${H0-padB}" y2="${H0-padB}" stroke="#8a9099"/>`;
+  $("#hist").innerHTML = svg;
+  $("#hist").setAttribute("aria-label", t.s4h);
+  $("#histTip").textContent = t.histTip;
+}
+document.addEventListener("mouseover",e=>{
+  const r=e.target.closest&&e.target.closest("#hist .hit"); if(!r) return;
+  document.querySelectorAll("#hist .bar").forEach(b=>b.classList.toggle("on", b.dataset.bar===r.dataset.bar));
+  $("#histTip").innerHTML = r.dataset.tip;
+});
+document.addEventListener("click",e=>{
+  const r=e.target.closest&&e.target.closest("#hist .hit"); if(!r) return;
+  document.querySelectorAll("#hist .bar").forEach(b=>b.classList.toggle("on", b.dataset.bar===r.dataset.bar));
+  $("#histTip").innerHTML = r.dataset.tip;
+});
+document.addEventListener("mouseout",e=>{
+  if(e.target.closest&&e.target.closest("#hist .hit")){ document.querySelectorAll("#hist .bar.on").forEach(b=>b.classList.remove("on")); $("#histTip").textContent=T[lang].histTip; }
+});
+function sendDgw(c){ if(svLast==null) return; vals[c].dgw=String(Math.round(svLast)); save(); renderFields(); calc();
+  const el=document.getElementById(c+"_dgw"); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("ok"); setTimeout(()=>el.classList.remove("ok"),900); } }
+
+function save(){ localStorage.setItem("pdk_vals", JSON.stringify(vals)); }
+
+/* Sayısal giriş: harf ve eksi engelli, tek ondalık ayırıcı */
+const ALLOW = ["Backspace","Delete","Tab","Home","End","Escape"];
+const PAIR = {a:"b", b:"a", so:"sm", sm:"so"};
+document.addEventListener("keydown",e=>{
+  const inp=e.target; if(!inp.matches||!inp.matches("input.nv")) return;
+  const col=inp.dataset.c, list=[...document.querySelectorAll(`input.nv[data-c="${col}"]`)], i=list.indexOf(inp);
+  const go = el=>{ if(el){ el.focus(); el.select(); } };
+  if(e.key==="Enter"){
+    e.preventDefault();
+    if(inp.dataset.confirmed==="1"){ inp.dataset.confirmed=""; go(list[i+1]); return; }
+    inp.dataset.confirmed="1"; inp.classList.add("ok"); setTimeout(()=>inp.classList.remove("ok"),700); return;
+  }
+  if(e.key==="ArrowDown"){ e.preventDefault(); go(list[i+1]); return; }
+  if(e.key==="ArrowUp"){ e.preventDefault(); go(list[i-1]); return; }
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    if(inp.dataset.t && !((e.key==="ArrowLeft"&&inp.selectionStart===0)||(e.key==="ArrowRight"&&inp.selectionEnd===inp.value.length))) return;
+    e.preventDefault(); const other=PAIR[col]; if(other) go(document.getElementById(`${other}_${inp.dataset.k}`)); return;
+  }
+  if(inp.dataset.t) return;
+  if(ALLOW.includes(e.key)||e.ctrlKey||e.metaKey) return;
+  if(/^[0-9]$/.test(e.key)) return;
+  if((e.key===","||e.key==".")&&!/[.,]/.test(inp.value.slice(0,inp.selectionStart)+inp.value.slice(inp.selectionEnd))) return;
+  e.preventDefault();
+});
+document.addEventListener("input",e=>{
+  const inp=e.target; if(!inp.matches("input.nv")) return;
+  inp.dataset.confirmed="";
+  if(inp.dataset.t){ vals[inp.dataset.c][inp.dataset.k]=inp.value; save(); calc(); return; }
+  let v=inp.value.replace(/[^0-9.,]/g,""); const m=v.match(/[.,]/); if(m){ const p=v.indexOf(m[0]); v=v.slice(0,p+1)+v.slice(p+1).replace(/[.,]/g,""); }
+  if(v!==inp.value) inp.value=v;
+  const c=inp.dataset.c;
+  if(c==="so"||c==="sm"){ sieve[c==="so"?"open":"mass"][+inp.dataset.k]=v.replace(",","."); saveSieve(); calcSieve(); return; }
+  vals[c][inp.dataset.k]=v.replace(",","."); save(); calc();
+});
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{ lang=b.dataset.lang; localStorage.setItem("pdk_lang",lang); renderStatic(); }));
+$("#exBtn").addEventListener("click",()=>{ FIELDS.forEach(([k,,,ea,eb])=>{ vals.a[k]=exVal(ea); vals.b[k]=exVal(eb); }); SHARED.forEach(([k,,v])=>vals.s[k]=String(v)); save(); renderFields(); calc(); });
+$("#copyBtn").addEventListener("click",()=>{ vals.b={...vals.a}; save(); renderFields(); calc(); });
+$("#clrBtn").addEventListener("click",()=>{ vals.a={}; vals.b={}; save(); renderFields(); calc(); });
+$("#svEx").addEventListener("click",()=>{ sieve=exampleSieve(); saveSieve(); renderSieve(); });
+$("#svClr").addEventListener("click",()=>{ sieve={open:[...sieve.open],mass:sieve.open.map(()=>"").concat("")}; saveSieve(); renderSieve(); });
+document.addEventListener("click",e=>{
+  if(!(e.target.closest&&e.target.closest("#svSort"))) return;
+  const last=sieve.mass[sieve.open.length];
+  const pairs=sieve.open.map((o,i)=>[o,sieve.mass[i]]);
+  pairs.sort((x,y)=>{ const a=parse(x[0]), b=parse(y[0]); if(a==null) return 1; if(b==null) return -1; return b-a; });
+  sieve.open=pairs.map(q=>q[0]); sieve.mass=pairs.map(q=>q[1]).concat([last]);
+  saveSieve(); renderSieve();
+});
+$("#svAdd").addEventListener("click",()=>{
+  if(sieve.open.length>=SV_MAX) return;
+  const last=parse(sieve.open[sieve.open.length-1]);
+  sieve.open.push(last?String(Math.round(last/Math.SQRT2)):"");
+  sieve.mass.splice(sieve.open.length-1,0,"");
+  saveSieve(); renderSieve();
+  const el=document.getElementById("so_"+(sieve.open.length-1)); if(el){ el.focus(); el.select(); }
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("button[data-del]"); if(!b||sieve.open.length<=1) return;
+  const i=+b.dataset.del; sieve.open.splice(i,1); sieve.mass.splice(i,1); saveSieve(); renderSieve();
+});
+$("#toA").addEventListener("click",()=>sendDgw("a"));
+$("#toB").addEventListener("click",()=>sendDgw("b"));
+$("#printBtn").addEventListener("click",()=>window.print());
+
+if(!Object.keys(vals.a).length && !Object.keys(vals.b).length){ FIELDS.forEach(([k,,,ea,eb])=>{ vals.a[k]=exVal(ea); vals.b[k]=exVal(eb); }); }
+else if(vals.a.Tout==null && vals.b.Tout==null){ FIELDS.filter(f=>f[2]==="X").forEach(([k,,,ea,eb])=>{ vals.a[k]=exVal(ea); vals.b[k]=exVal(eb); }); }
+renderStatic();
+(()=>{ const ss=$("#ssum"), calcEl=document.querySelector(".calc"), outEl=$("#sonuc"); if(!("IntersectionObserver" in window)||!ss||!calcEl||!outEl) return;
+  let inCalc=false, inOut=false; const upd=()=>{ const on=inCalc&&!inOut; ss.classList.toggle("on",on); ss.inert=!on; ss.setAttribute("aria-hidden",String(!on)); }; upd();
+  new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.target===calcEl) inCalc=e.isIntersecting; else inOut=e.isIntersecting; }); upd(); },{rootMargin:"0px 0px -90px 0px"}).observe(calcEl);
+  new IntersectionObserver(es=>{ es.forEach(e=>{ inOut=e.isIntersecting; }); upd(); },{rootMargin:"0px 0px -90px 0px"}).observe(outEl);
+})();
+</script>
+</body>
+</html>
